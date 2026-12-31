@@ -1,0 +1,21 @@
+{
+  "Author": "Roxyz0501",
+  "Name": "Retainer Counter",
+  "InternalName": "RetainerCounter",
+  "Punchline": "Select inventory stacks across characters and sell them to a retainer for gil.",
+  "Description": "Select stacks from four bags per character. Match the same item across characters with the selected quality or both NQ and HQ. Review quantities and NPC prices before selling. Requires AutoRetainer and a nearby summoning bell. Character switching also requires Lifestream. Open with /retainercounter.",
+  "AssemblyVersion": "1.0.0.0",
+  "DalamudApiLevel": 15,
+  "LoadRequiredState": 1,
+  "LoadSync": true,
+  "LoadPriority": 1,
+  "RepoUrl": "https://github.com/Roxyz0501/RetainerCounter",
+  "IconUrl": "https://raw.githubusercontent.com/Roxyz0501/RetainerCounter/main/RetainerCounter/images/icon.png",
+  "ApplicableVersion": "any",
+  "Tags": [
+    "inventory",
+    "retainer",
+    "vendor",
+    "character"
+  ]
+}

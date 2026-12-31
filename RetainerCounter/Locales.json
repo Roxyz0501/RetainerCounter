@@ -1,0 +1,659 @@
+{
+  "Settings": [
+    "設定",
+    "Settings",
+    "Einstellungen",
+    "Paramètres",
+    "설정",
+    "设置",
+    "設定"
+  ],
+  "Language": [
+    "言語設定",
+    "Language settings",
+    "Spracheinstellungen",
+    "Langue",
+    "언어 설정",
+    "语言设置",
+    "語言設定"
+  ],
+  "LanguageHelp": [
+    "初回はゲームの言語を優先し、対応していない場合はDalamudの言語、最後に英語を使います。ここで選んだ言語は次回も保持されます。",
+    "The initial language follows the game, then Dalamud if needed, with English as the fallback. Your choice is saved.",
+    "Beim ersten Start gilt die Spielsprache. Falls nötig, wird die Sprache von Dalamud oder zuletzt Englisch verwendet. Ihre Auswahl wird gespeichert.",
+    "Au premier démarrage, le plugin utilise la langue du jeu, à défaut celle de Dalamud, puis l’anglais. Votre choix est enregistré.",
+    "처음에는 게임 언어를 사용합니다. 지원하지 않는 경우 Dalamud 언어를 사용하고, 이 언어도 지원하지 않으면 영어를 사용합니다. 선택한 언어는 저장됩니다.",
+    "首次启动时优先使用游戏语言，其次使用 Dalamud 语言，最后使用英语。此处选择的语言会保留。",
+    "首次啟動時優先使用遊戲語言，其次使用 Dalamud 語言，最後使用英語。此處選取的語言會保留。"
+  ],
+  "Support": [
+    "支援",
+    "Support",
+    "Unterstützung",
+    "Soutien",
+    "후원",
+    "支持",
+    "支持"
+  ],
+  "SupportHeading": [
+    "開発を支援",
+    "Support development",
+    "Entwicklung unterstützen",
+    "Soutenir le développement",
+    "개발 후원",
+    "支持开发",
+    "支持開發"
+  ],
+  "SupportBody": [
+    "支援は任意です。すべての機能は支援なしで利用できます。",
+    "Support is optional. All features are available without a donation.",
+    "Unterstützung ist freiwillig. Alle Funktionen sind ohne Spende verfügbar.",
+    "Le soutien est facultatif. Toutes les fonctionnalités sont disponibles sans don.",
+    "후원은 선택 사항이며 후원 없이 모든 기능을 사용할 수 있습니다.",
+    "支持完全自愿，无需捐赠即可使用全部功能。",
+    "支持完全自願，無需捐款即可使用全部功能。"
+  ],
+  "Recipient": [
+    "Roxyz0501の開発活動を支援できます。",
+    "Donations go to Roxyz0501.",
+    "Spenden gehen an Roxyz0501.",
+    "Les dons sont versés à Roxyz0501.",
+    "후원금은 Roxyz0501에게 전달됩니다.",
+    "捐款将转给 Roxyz0501。",
+    "捐款將轉給 Roxyz0501。"
+  ],
+  "SupportButton": [
+    "Ko-fiで支援する",
+    "Support on Ko-fi",
+    "Auf Ko-fi unterstützen",
+    "Soutenir sur Ko-fi",
+    "Ko-fi에서 후원",
+    "在Ko-fi上支持",
+    "在Ko-fi上支持"
+  ],
+  "ConfigSaveStopped": [
+    "設定保存を停止しました。保存先を確認して再試行してください",
+    "Settings saving stopped. Check the location and retry",
+    "Speichern angehalten. Speicherort prüfen und erneut versuchen",
+    "Enregistrement arrêté. Vérifiez l’emplacement et réessayez",
+    "설정 저장이 중지되었습니다. 저장 위치를 확인하고 다시 시도하세요",
+    "设置保存已停止，请检查保存位置后重试",
+    "設定儲存已停止，請檢查儲存位置後重試"
+  ],
+  "ConfigRecovered": [
+    "バックアップから設定を復元しました",
+    "Settings restored from backup",
+    "Einstellungen aus Sicherung wiederhergestellt",
+    "Paramètres restaurés depuis une sauvegarde",
+    "백업에서 설정을 복원했습니다",
+    "已从备份恢复设置",
+    "已從備份還原設定"
+  ],
+  "ConfigDamaged": [
+    "設定を読み込めませんでした。設定し直してください",
+    "Could not read settings. Please configure again",
+    "Einstellungen nicht lesbar. Bitte neu konfigurieren",
+    "Paramètres illisibles. Veuillez les configurer à nouveau",
+    "설정을 읽을 수 없습니다. 다시 설정하세요",
+    "无法读取设置，请重新配置",
+    "無法讀取設定，請重新設定"
+  ],
+  "ConfigSaveFailed": [
+    "設定を保存できませんでした。次の保存時に再試行します",
+    "Could not save settings. Retrying at the next save interval.",
+    "Speichern fehlgeschlagen. Neuer Versuch beim nächsten Speichervorgang.",
+    "Échec de l’enregistrement. Nouvel essai à la prochaine sauvegarde.",
+    "설정을 저장하지 못했습니다. 다음 저장 시 다시 시도합니다",
+    "无法保存设置，将在下次保存时重试",
+    "無法儲存設定，將於下次儲存時重試"
+  ],
+  "ConfigUnsupported": [
+    "新しい形式の設定のため、このバージョンでは変更できません。",
+    "This version cannot change settings saved in a newer format.",
+    "Dieses neuere Einstellungsformat lässt sich mit dieser Version nicht bearbeiten.",
+    "Cette version ne peut pas modifier les paramètres enregistrés dans un format plus récent.",
+    "최신 형식으로 저장된 설정은 이 버전에서 변경할 수 없습니다.",
+    "此版本无法更改以较新格式保存的设置。",
+    "此版本無法變更以較新格式儲存的設定。"
+  ],
+  "Clear": [
+    "選択解除",
+    "Deselect all",
+    "Auswahl aufheben",
+    "Tout désélectionner",
+    "선택 해제",
+    "取消全选",
+    "取消全選"
+  ],
+  "Retry": [
+    "再試行",
+    "Retry",
+    "Erneut versuchen",
+    "Réessayer",
+    "다시 시도",
+    "重试",
+    "重試"
+  ],
+  "Command": [
+    "/retainercounter で開閉、/retainercounter stop で停止",
+    "/retainercounter to toggle, /retainercounter stop to stop",
+    "/retainercounter zum Ein-/Ausblenden, /retainercounter stop zum Stoppen",
+    "/retainercounter pour afficher ou masquer, /retainercounter stop pour arrêter",
+    "/retainercounter 창 열기·닫기, /retainercounter stop 중지",
+    "输入 /retainercounter 打开或关闭窗口，输入 /retainercounter stop 停止执行",
+    "輸入 /retainercounter 開啟或關閉視窗，輸入 /retainercounter stop 停止執行"
+  ],
+  "Refresh": [
+    "一覧を更新",
+    "Refresh lists",
+    "Listen aktualisieren",
+    "Actualiser les listes",
+    "목록 새로고침",
+    "刷新列表",
+    "重新整理清單"
+  ],
+  "NotifyOnFinish": [
+    "終了・停止をチャットで通知",
+    "Notify in chat on completion or stop",
+    "Abschluss und Stopp im Chat melden",
+    "Signaler la fin ou l’arrêt dans le chat",
+    "완료 또는 중지 시 채팅으로 알림",
+    "完成或停止时在聊天栏通知",
+    "完成或停止時在聊天欄通知"
+  ],
+  "Stop": [
+    "停止",
+    "Stop",
+    "Stoppen",
+    "Arrêter",
+    "중지",
+    "停止",
+    "停止"
+  ],
+  "Finished": [
+    "完了",
+    "Completed",
+    "Abgeschlossen",
+    "Terminé",
+    "완료",
+    "已完成",
+    "已完成"
+  ],
+  "Timeout": [
+    "時間切れで停止しました。",
+    "Stopped because the time limit was reached.",
+    "Zeitlimit erreicht. Ausführung gestoppt.",
+    "Durée limite atteinte. Exécution arrêtée.",
+    "제한 시간이 지나 중지했습니다.",
+    "已超时，执行停止。",
+    "已逾時，執行停止。"
+  ],
+  "Safety": [
+    "AutoRetainerのマルチモードをオフにし、他の自動処理と同時に実行しないでください。",
+    "Turn off AutoRetainer multi-mode and avoid running other automation at the same time.",
+    "Deaktiviere den Multi-Modus von AutoRetainer und starte keine andere Automatisierung gleichzeitig.",
+    "Désactivez le mode multi d’AutoRetainer et n’exécutez aucune autre automatisation en parallèle.",
+    "AutoRetainer의 멀티 모드를 끄고 다른 자동화와 동시에 실행하지 마세요.",
+    "请关闭 AutoRetainer 的多角色模式，并避免同时运行其他自动操作。",
+    "請關閉 AutoRetainer 的多角色模式，並避免同時執行其他自動操作。"
+  ],
+  "DrawError": [
+    "表示に失敗しました。/retainercounter で開き直してください。",
+    "Display failed. Reopen with /retainercounter.",
+    "Anzeige fehlgeschlagen. Öffne das Fenster erneut mit /retainercounter.",
+    "Échec de l’affichage. Rouvrez la fenêtre avec /retainercounter.",
+    "표시하지 못했습니다. /retainercounter 명령으로 다시 여세요.",
+    "显示失败。请使用 /retainercounter 重新打开窗口。",
+    "顯示失敗。請使用 /retainercounter 重新開啟視窗。"
+  ],
+  "CancelHint": [
+    "停止しても依頼済みのキャラクター切り替えは続く場合があります。",
+    "A character switch already requested may continue after stopping.",
+    "Ein bereits angeforderter Charakterwechsel kann nach dem Stopp fortgesetzt werden.",
+    "Un changement de personnage déjà demandé peut se poursuivre après l’arrêt.",
+    "중지해도 이미 요청한 캐릭터 전환은 계속될 수 있습니다.",
+    "停止后，已请求的角色切换仍可能继续。",
+    "停止後，已要求的角色切換仍可能繼續。"
+  ],
+  "Inventory": [
+    "所持品",
+    "Inventory",
+    "Inventar",
+    "Inventaire",
+    "소지품",
+    "物品",
+    "物品"
+  ],
+  "Bag": [
+    "バッグ",
+    "Bag",
+    "Tasche",
+    "Sac",
+    "가방",
+    "背包",
+    "背包"
+  ],
+  "UnitPrice": [
+    "NPC売却単価（ギル）",
+    "NPC price per unit (gil)",
+    "NPC-Stückpreis (Gil)",
+    "Prix unitaire PNJ (gils)",
+    "NPC 개당 가격(길)",
+    "NPC单价（金币）",
+    "NPC單價（金幣）"
+  ],
+  "Protected": [
+    "一括売却の対象外",
+    "Ineligible for batch sale",
+    "Vom Verkauf ausgeschlossen",
+    "Vente groupée indisponible",
+    "일괄 판매 대상 제외",
+    "不可批量出售",
+    "不可批次出售"
+  ],
+  "Results": [
+    "今回の内訳",
+    "Batch results",
+    "Ergebnisse",
+    "Résultats du lot",
+    "이번 결과",
+    "本批结果",
+    "本批結果"
+  ],
+  "NoBags": [
+    "各キャラクターに一度ログインして所持品を記録してください。",
+    "Log in once on each character to record their bags.",
+    "Melde dich mit jeder Figur einmal an, um ihre Taschen zu erfassen.",
+    "Connectez chaque personnage une fois pour enregistrer ses sacs.",
+    "각 캐릭터로 한 번 접속해 가방을 기록하세요.",
+    "请先用每个角色登录一次以记录背包。",
+    "請先用每個角色登入一次以記錄背包。"
+  ],
+  "BagDate": [
+    "所持品の最終変更",
+    "Last inventory change",
+    "Letzte Inventaränderung",
+    "Dernière modification",
+    "마지막 소지품 변경",
+    "物品最近变动",
+    "物品最近變動"
+  ],
+  "AddMatching": [
+    "同じアイテムを追加",
+    "Add matching items",
+    "Gleiche Gegenstände hinzufügen",
+    "Ajouter les objets identiques",
+    "같은 아이템 추가",
+    "添加相同物品",
+    "加入相同物品"
+  ],
+  "MatchHint": [
+    "このキャラのバッグで見本にする品を選んでください。初期設定では同じ品質のスタックが対象です。",
+    "Select example stacks in this character’s bags. Matching uses the selected quality by default.",
+    "Wähle Stapel in den Taschen dieser Figur aus. Standardmäßig muss die Qualität übereinstimmen.",
+    "Sélectionnez des piles dans les sacs de ce personnage. Par défaut, leur qualité doit correspondre.",
+    "이 캐릭터의 가방에서 기준 아이템을 고르세요. 기본값은 선택한 품질과 같은 묶음입니다.",
+    "在当前角色的背包中选择样本。默认仅匹配相同品质。",
+    "在目前角色的背包中選取樣本。預設僅比對相同品質。"
+  ],
+  "Both": [
+    "NQ・HQの両方を含める",
+    "Include both NQ and HQ",
+    "NQ und HQ einschließen",
+    "Inclure NQ et HQ",
+    "NQ와 HQ 모두 포함",
+    "同时包含NQ和HQ",
+    "同時包含NQ和HQ"
+  ],
+  "AllChars": [
+    "他の記録済みキャラクターも対象にする",
+    "Include other recorded characters",
+    "Andere erfasste Figuren einbeziehen",
+    "Inclure les autres personnages enregistrés",
+    "기록된 다른 캐릭터도 포함",
+    "包括其他已记录角色",
+    "包括其他已記錄角色"
+  ],
+  "AddTargets": [
+    "一致するスタックを選択に追加",
+    "Add matching stacks to selection",
+    "Passende Stapel auswählen",
+    "Ajouter les piles correspondantes",
+    "일치하는 묶음 선택에 추가",
+    "将匹配的物品堆加入选择",
+    "將符合的物品堆加入選取"
+  ],
+  "Added": [
+    "{0}スタックを追加しました",
+    "Added {0} stacks",
+    "{0} Stapel hinzugefügt",
+    "{0} piles ajoutées",
+    "{0}묶음 추가됨",
+    "已添加{0}堆",
+    "已加入{0}堆"
+  ],
+  "StackCount": [
+    "選択中：{0}スタック",
+    "Selected stacks: {0}",
+    "Ausgewählte Stapel: {0}",
+    "Piles sélectionnées : {0}",
+    "선택한 묶음: {0}",
+    "已选{0}堆",
+    "已選{0}堆"
+  ],
+  "Review": [
+    "売却内容を確認",
+    "Review sale",
+    "Verkauf prüfen",
+    "Vérifier la vente",
+    "판매 내용 확인",
+    "核对出售物品",
+    "核對出售物品"
+  ],
+  "ReviewHint": [
+    "各枠の全数量をNPC価格で売却します。全キャラクターをホームワールドの呼び鈴のそばに置き、AutoRetainerのマルチモードをオフにしてください。",
+    "Each listed stack will be sold in full at its NPC price. Park each character by a summoning bell on their home world and turn off AutoRetainer multi-mode.",
+    "Jeder Stapel wird vollständig zum NPC-Preis verkauft. Stelle alle Figuren auf ihrer Heimatwelt an eine Krämerklingel und deaktiviere den Multi-Modus von AutoRetainer.",
+    "Chaque pile sera vendue en entier au prix PNJ. Placez chaque personnage près d’une sonnette sur son Monde d’origine et désactivez le mode multi d’AutoRetainer.",
+    "각 묶음 전량을 NPC 가격에 판매합니다. 각 캐릭터를 원래 서버의 초인종 옆에 두고 AutoRetainer 멀티 모드를 끄세요.",
+    "每堆将按NPC价全部出售。请将各角色停在原始服务器的传唤铃旁，并关闭AutoRetainer多角色模式。",
+    "每堆將按NPC價全部出售。請將各角色停在原始伺服器的傳喚鈴旁，並關閉AutoRetainer多角色模式。"
+  ],
+  "Estimate": [
+    "見積額",
+    "Estimated gil",
+    "Geschätzter Erlös",
+    "Montant estimé",
+    "예상 금액",
+    "预计金额",
+    "預估金額"
+  ],
+  "Back": [
+    "選択に戻る",
+    "Back to selection",
+    "Zur Auswahl",
+    "Revenir à la sélection",
+    "선택으로 돌아가기",
+    "返回选择",
+    "返回選取"
+  ],
+  "SellBatch": [
+    "まとめてNPC売却",
+    "Sell batch to NPC",
+    "Stapel an NPC verkaufen",
+    "Vendre le lot au PNJ",
+    "NPC에게 일괄 판매",
+    "批量出售给NPC",
+    "批次出售給NPC"
+  ],
+  "Character": [
+    "キャラクター",
+    "Character",
+    "Figur",
+    "Personnage",
+    "캐릭터",
+    "角色",
+    "角色"
+  ],
+  "Item": [
+    "アイテム・数量",
+    "Item and quantity",
+    "Gegenstand und Menge",
+    "Objet et quantité",
+    "아이템 및 수량",
+    "物品及数量",
+    "物品及數量"
+  ],
+  "Remove": [
+    "外す",
+    "Remove",
+    "Entfernen",
+    "Retirer",
+    "제외",
+    "移除",
+    "移除"
+  ],
+  "Starting": [
+    "準備中",
+    "Preparing",
+    "Vorbereitung",
+    "Préparation",
+    "준비 중",
+    "准备中",
+    "準備中"
+  ],
+  "Route": [
+    "対象キャラクターを確認中",
+    "Checking character",
+    "Figur wird geprüft",
+    "Vérification du personnage",
+    "캐릭터 확인 중",
+    "正在检查角色",
+    "正在檢查角色"
+  ],
+  "Arrival": [
+    "キャラクター切り替え中",
+    "Switching characters",
+    "Figurenwechsel",
+    "Changement de personnage",
+    "캐릭터 전환 중",
+    "正在切换角色",
+    "正在切換角色"
+  ],
+  "Opening": [
+    "リテイナーを呼び出し中",
+    "Summoning retainer",
+    "Gehilfe wird gerufen",
+    "Appel du servant",
+    "집사 호출 중",
+    "正在传唤雇员",
+    "正在傳喚雇員"
+  ],
+  "Check": [
+    "所持品を照合中",
+    "Checking live inventory",
+    "Inventar wird abgeglichen",
+    "Vérification de l’inventaire",
+    "현재 소지품 확인 중",
+    "正在核对物品",
+    "正在核對物品"
+  ],
+  "Selling": [
+    "NPC売却処理中",
+    "Submitting NPC sale",
+    "NPC-Verkauf läuft",
+    "Vente au PNJ en cours",
+    "NPC 판매 처리 중",
+    "正在向NPC出售",
+    "正在向NPC出售"
+  ],
+  "Receipt": [
+    "売却結果を確認中",
+    "Checking sale proceeds",
+    "Erlös wird geprüft",
+    "Vérification du produit de vente",
+    "판매 결과 확인 중",
+    "正在核对销售款",
+    "正在核對銷售款"
+  ],
+  "Closing": [
+    "呼び鈴を閉じています",
+    "Closing retainer windows",
+    "Gehilfenfenster wird geschlossen",
+    "Fermeture des fenêtres du servant",
+    "집사 창 닫는 중",
+    "正在关闭雇员窗口",
+    "正在關閉雇員視窗"
+  ],
+  "Stopped": [
+    "停止しました",
+    "Stopped",
+    "Angehalten",
+    "Arrêté",
+    "중지됨",
+    "已停止",
+    "已停止"
+  ],
+  "Sold": [
+    "売却済み",
+    "Sold",
+    "Verkauft",
+    "Vendu",
+    "판매 완료",
+    "已出售",
+    "已出售"
+  ],
+  "Changed": [
+    "変更・保護でスキップ",
+    "Skipped (changed or protected)",
+    "Übersprungen (geändert oder geschützt)",
+    "Ignoré (modifié ou protégé)",
+    "변경·보호로 건너뜀",
+    "已跳过变动或受保护物品",
+    "已略過變動或受保護物品"
+  ],
+  "Uncertain": [
+    "売却結果を確定できず停止しました。所持品とキャラクターの所持金を確認してください。",
+    "Sale unconfirmed. Check the item and character’s gil before starting again.",
+    "Verkauf unbestätigt. Prüfe Gegenstand und Gil der Figur vor dem Neustart.",
+    "Vente non confirmée. Vérifiez l’objet et les gils du personnage avant de recommencer.",
+    "판매 결과 미확인. 다시 시작하기 전에 아이템과 캐릭터의 길을 확인하세요.",
+    "出售结果未确认。请核对物品与角色金币后再开始。",
+    "出售結果未確認。請核對物品及角色金幣後再開始。"
+  ],
+  "ChangedCharacter": [
+    "想定外のキャラクター切り替えで停止しました。",
+    "Stopped after an unexpected character change.",
+    "Unerwarteter Figurenwechsel. Angehalten.",
+    "Arrêt après un changement de personnage inattendu.",
+    "예상치 못한 캐릭터 전환으로 중지했습니다.",
+    "因角色意外切换而停止。",
+    "因角色意外切換而停止。"
+  ],
+  "TravelTimeout": [
+    "切り替え先のログインを確認できませんでした。",
+    "Timed out waiting for the target character to log in.",
+    "Anmeldung der Zielfigur dauerte zu lange.",
+    "Connexion du personnage cible non confirmée à temps.",
+    "대상 캐릭터 접속 확인 시간이 초과됐습니다.",
+    "等待目标角色登录超时。",
+    "等待目標角色登入逾時。"
+  ],
+  "DeskFailed": [
+    "リテイナーを開けません。ホームワールドで利用可能な呼び鈴に近づき、他の画面を閉じてください。",
+    "Could not open a retainer. Stand by a usable home-world bell and close other windows.",
+    "Gehilfe nicht verfügbar. Gehe auf der Heimatwelt zur Klingel und schließe andere Fenster.",
+    "Servant inaccessible. Approchez une sonnette sur votre Monde d’origine et fermez les autres fenêtres.",
+    "집사를 열 수 없습니다. 원래 서버의 초인종에 다가가 다른 창을 닫으세요.",
+    "无法打开雇员。请靠近原始服务器可用的传唤铃并关闭其他窗口。",
+    "無法開啟雇員。請靠近原始伺服器可用的傳喚鈴並關閉其他視窗。"
+  ],
+  "CloseFailed": [
+    "リテイナー画面を閉じられず停止しました。",
+    "Stopped while closing the retainer window.",
+    "Gehilfenfenster konnte nicht geschlossen werden.",
+    "Impossible de fermer la fenêtre du servant.",
+    "집사 창을 닫지 못해 중지했습니다.",
+    "无法关闭雇员窗口，已停止。",
+    "無法關閉雇員視窗，已停止。"
+  ],
+  "CloseManually": [
+    "呼び鈴の画面を手動で閉じてください。閉じるまでAutoRetainerを一時停止します。",
+    "Close the bell windows manually. AutoRetainer stays paused until they close.",
+    "Schließe die Klingelfenster manuell. AutoRetainer bleibt bis dahin pausiert.",
+    "Fermez les fenêtres de la sonnette. AutoRetainer reste en pause jusque-là.",
+    "초인종 창을 직접 닫으세요. 닫을 때까지 AutoRetainer가 일시 중지됩니다.",
+    "请手动关闭传唤铃窗口，关闭前AutoRetainer将保持暂停。",
+    "請手動關閉傳喚鈴視窗，關閉前AutoRetainer將維持暫停。"
+  ],
+  "ArBusy": [
+    "AutoRetainerが利用できません。導入状態・処理中のタスク・マルチモードを確認してください。",
+    "AutoRetainer is unavailable. Check installation, active tasks and multi-mode.",
+    "AutoRetainer nicht verfügbar. Installation, Aufgaben und Multi-Modus prüfen.",
+    "AutoRetainer indisponible. Vérifiez son installation, ses tâches et le mode multi.",
+    "AutoRetainer를 사용할 수 없습니다. 설치 상태, 진행 작업 및 멀티 모드를 확인하세요.",
+    "AutoRetainer不可用。请检查安装状态、任务和多角色模式。",
+    "AutoRetainer無法使用。請檢查安裝狀態、任務與多角色模式。"
+  ],
+  "TravelFailed": [
+    "切り替えできません。AutoRetainerの登録、Lifestreamの導入、ログアウト可能な状態かを確認してください。",
+    "Cannot switch. Check AutoRetainer registration, Lifestream and whether logout is available.",
+    "Wechsel unmöglich. Registrierung, Lifestream und Abmeldemöglichkeit prüfen.",
+    "Changement impossible. Vérifiez l’inscription dans AutoRetainer, Lifestream et la possibilité de déconnexion.",
+    "전환할 수 없습니다. AutoRetainer 등록, Lifestream 설치 및 로그아웃 가능 여부를 확인하세요.",
+    "无法切换。请检查AutoRetainer登记、Lifestream安装以及能否登出。",
+    "無法切換。請檢查AutoRetainer登錄、Lifestream安裝及能否登出。"
+  ],
+  "OperationFailed": [
+    "処理を停止しました。所持品とログを確認してください。",
+    "Operation stopped. Check your bags and plugin log.",
+    "Vorgang angehalten. Prüfe Inventar und Protokoll.",
+    "Opération arrêtée. Vérifiez les sacs et le journal.",
+    "작업이 중지됐습니다. 가방과 로그를 확인하세요.",
+    "操作已停止。请检查背包和日志。",
+    "操作已停止。請檢查背包與記錄。"
+  ],
+  "SaleFailed": [
+    "売却操作を実行できませんでした。",
+    "Could not submit the sale.",
+    "Verkauf nicht möglich.",
+    "Impossible de lancer la vente.",
+    "판매할 수 없습니다.",
+    "无法执行出售。",
+    "無法執行出售。"
+  ],
+  "GilLimit": [
+    "キャラクターの所持金上限を超えるため停止しました。",
+    "Stopped at the character’s gil limit.",
+    "Gil-Limit der Figur erreicht.",
+    "Limite de gils du personnage atteinte.",
+    "캐릭터의 길 보유 한도로 중지했습니다.",
+    "将超过角色金币上限，已停止。",
+    "將超過角色金幣上限，已停止。"
+  ],
+  "CaptureFailed": [
+    "所持品を読み込めません。ログイン後に「一覧を更新」を押してください。",
+    "Could not read bags. Refresh after logging in.",
+    "Inventar nicht lesbar. Aktualisiere nach der Anmeldung.",
+    "Inventaire illisible. Actualisez après connexion.",
+    "가방을 읽을 수 없습니다. 접속 후 새로 고치세요.",
+    "无法读取背包。请登录后刷新。",
+    "無法讀取背包。請登入後重新整理。"
+  ],
+  "ArPurpose": [
+    "リテイナーの保護設定とキャラクター切り替えを使用します。",
+    "Provides item protection and character switching.",
+    "Liefert Gegenstandsschutz und Figurenwechsel.",
+    "Gère la protection des objets et le changement de personnage.",
+    "아이템 보호 및 캐릭터 전환을 제공합니다.",
+    "提供物品保护和角色切换。",
+    "提供物品保護與角色切換。"
+  ],
+  "LsPurpose": [
+    "複数キャラクターでの売却時にAutoRetainerがログイン切り替えに使用します。",
+    "AutoRetainer uses it to switch logins for multi-character batches.",
+    "AutoRetainer benötigt es für den Figurenwechsel.",
+    "AutoRetainer l’utilise pour changer de personnage.",
+    "여러 캐릭터 판매 시 AutoRetainer가 접속 전환에 사용합니다.",
+    "AutoRetainer用它切换角色登录。",
+    "AutoRetainer使用它切換角色登入。"
+  ],
+  "Buyback": [
+    "各キャラクターの売却後、リテイナーを帰します。そのリテイナーの買い戻しリストは消去されます。",
+    "After selling, the retainer is dismissed and its buyback list is cleared.",
+    "Nach dem Verkauf wird der Gehilfe entlassen. Seine Rückkaufliste wird geleert.",
+    "Après la vente, le servant repart et sa liste de rachat est effacée.",
+    "판매 후 집사가 돌아가며 해당 집사의 재구매 목록이 지워집니다.",
+    "出售后将遣返雇员，并清空该雇员的回购列表。",
+    "出售後將遣返雇員，並清空該雇員的買回清單。"
+  ],
+  "ReleaseFailed": [
+    "AutoRetainerの一時停止を解除できません。導入状態を確認して再試行してください。",
+    "Could not release AutoRetainer. Check that it is enabled and retry.",
+    "AutoRetainer konnte nicht fortgesetzt werden. Prüfe den Status und versuche es erneut.",
+    "Impossible de réactiver AutoRetainer. Vérifiez son état et réessayez.",
+    "AutoRetainer의 일시 중지를 해제하지 못했습니다. 상태를 확인하고 재시도하세요.",
+    "无法解除AutoRetainer暂停。请检查启用状态后重试。",
+    "無法解除AutoRetainer暫停。請檢查啟用狀態後重試。"
+  ]
+}

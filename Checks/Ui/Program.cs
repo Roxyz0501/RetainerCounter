@@ -1,0 +1,246 @@
+using IDictionary = System.Collections.IDictionary;
+using System.Numerics;
+using System.Reflection;
+using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
+using System.Text.RegularExpressions;
+using Dalamud.Bindings.ImGui;
+using Dalamud.Game.Command;
+using Dalamud.Interface.ManagedFontAtlas;
+using Dalamud.Interface.Textures;
+using Dalamud.Interface.Textures.TextureWraps;
+using Dalamud.Plugin;
+using Dalamud.Plugin.Services;
+using RetainerCounter;
+using Roxyz0501.Dalamud.CommonUi;
+
+internal static unsafe class Program
+{
+    private const BindingFlags Fields = BindingFlags.NonPublic | BindingFlags.Instance;
+    private static int checks;
+
+    private static void Check(bool test, string description)
+    {
+        if (!test) throw new InvalidOperationException(description);
+        ++checks;
+    }
+
+    private static void Main()
+    {
+        var root = new DirectoryInfo(AppContext.BaseDirectory);
+        while (root != null && !File.Exists(Path.Combine(root.FullName, "RetainerCounter", "RetainerCounter.csproj"))) root = root.Parent;
+        var output = Path.Combine(root!.FullName, "test-output", "ui");
+        Directory.CreateDirectory(output);
+        var context = ImGui.CreateContext();
+        var io = ImGui.GetIO();
+        io.IniFilename = null; io.DisplaySize = new(890,650); io.DeltaTime = 1f/60; io.ConfigInputTrickleEventQueue = false;
+        using var fonts = new LocalizedFonts(DispatchProxy.Create<IFontAtlas, FontProxy>(), [Loc.InfoGlyphs]);
+        io.Fonts.Build();
+        var textures = Renderer.ReadTextures();
+        var pins = new List<GCHandle>();
+        try
+        {
+            var labels = (InfoText[])typeof(StandardPluginInfo).GetField("labels", BindingFlags.Static | BindingFlags.NonPublic)!.GetValue(null)!;
+            var sharedText = string.Concat(labels.SelectMany(label => Loc.Codes.Select(label.Get)));
+            var chars = (Loc.FontText + Loc.InfoGlyphs + sharedText).Distinct().Where(c => !char.IsControl(c)).ToArray();
+            foreach (var face in FontProxy.Faces)
+                foreach (var c in chars) Check(face.FindGlyphNoFallback(c) != null, $"Missing glyph U+{(int)c:X4}");
+            Check(FontProxy.Faces.Count == 4 && Loc.Codes.Select(LocalizedFonts.Face).SequenceEqual([0,0,0,0,1,2,3]), "Font faces");
+            foreach (var (key, row) in Loc.Messages)
+            {
+                Check(row.Length == 7 && row.All(s => !string.IsNullOrWhiteSpace(s)), key);
+                var tokens = Regex.Matches(row[0], @"\{\d+\}").Select(m=>m.Value).Order().ToArray();
+                foreach (var value in row) Check(Regex.Matches(value, @"\{\d+\}").Select(m=>m.Value).Order().SequenceEqual(tokens), key + " placeholders");
+            }
+
+            foreach (var (input, expected) in new (string?,string?)[]
+            { ("en-GB","en"),("ja-JP","ja"),("DE_de","de"),("fr","fr"),("ko-KR","ko"),
+              ("zh-cn","zh-Hans"),("zh_SG","zh-Hans"),("zh-hk","zh-Hant"),("zh-TW","zh-Hant"),
+              ("zh-CN-Hant","zh-Hant"),("zh",null),(null,null),("xx",null) })
+                Check(Loc.Normalize(input) == expected, "normalize " + input);
+            Check(Loc.Resolve("ko", Dalamud.Game.ClientLanguage.Japanese, "fr") == "ko", "saved language wins");
+            Check(Loc.Resolve(null, Dalamud.Game.ClientLanguage.Japanese, "fr") == "ja", "game language first");
+            Check(Loc.Resolve(null, null, "zh-HK") == "zh-Hant", "Dalamud language fallback");
+            Check(Loc.Resolve(null, null, "zh") == "en", "English final fallback");
+
+            // The window uses its normal drawing code with isolated in-memory fixtures.
+            // No game client, IPC provider, network, or character save folder is accessed.
+            var plugin = (Plugin)RuntimeHelpers.GetUninitializedObject(typeof(Plugin));
+            void Set(string field, object? value) => typeof(Plugin).GetField(field, Fields)!.SetValue(plugin, value);
+            T Get<T>(string field) => (T)typeof(Plugin).GetField(field, Fields)!.GetValue(plugin)!;
+            var syntheticDir = Path.Combine(output, "unused-" + Guid.NewGuid().ToString("N"));
+            var archive = new InventoryArchive(syntheticDir, (_,_) => {});
+            var nq = new Stack(0,0,100,21,false,"1/0");
+            var hq = nq with { Slot=1,Hq=true, Quantity=8 };
+            var locked = nq with { Slot=2,Fingerprint="protected" };
+            archive.Accept(new(1,"Aster Vale","Haven",[nq,hq,locked,nq with { Bag=1 }]));
+            archive.Accept(new(2,"Ember Vale","Haven",[nq,hq]));
+            var selections = new Dictionary<ulong,HashSet<Stack>>();
+            var reader = new InventoryReader(null!,null!,null!,null!);
+            var infoType = typeof(InventoryReader).GetNestedType("ItemInfo",BindingFlags.NonPublic)!;
+            var cache = (IDictionary)typeof(InventoryReader).GetField("items",Fields)!.GetValue(reader)!;
+            cache.Add(100U,Activator.CreateInstance(infoType,"Azure Shard",110U,4U,999U,false,false,true));
+            Set("host",RuntimeHelpers.GetUninitializedObject(typeof(SaleHost)));
+            Set("prefs",new Store<Preferences>(Path.Combine(syntheticDir,"prefs.json"),_ => true));
+            Set("commandInfo",new CommandInfo((_,_)=>{}));
+            Set("info",new StandardPluginInfo(new PluginDependency("AutoRetainer","AutoRetainer",true,
+                new InfoText("AR","AR","AR","AR","AR","AR","AR"))));
+            Set("open",true); Set("issue",""); Set("allCharacters",true); Set("reader",reader); Set("archive",archive);
+            Set("batch",new Batch(null!)); Set("fonts",fonts); Set("selections", selections);
+            Set("log",Proxy.For<IPluginLog>((m,a) => throw new InvalidOperationException(m.Name,a.OfType<Exception>().FirstOrDefault())));
+            Set("pi",Proxy.For<IDalamudPluginInterface>((m,_) => m.Name == "get_InstalledPlugins" ?
+                Array.CreateInstance(m.ReturnType.GetGenericArguments().Single(),0) : throw new InvalidOperationException(m.Name)));
+            var rgba = new byte[32*32*4];
+            for (var i=0; i<32*32; ++i)
+            {
+                var x=i%32; var y=i/32; bool inside=Math.Abs(x-16)+Math.Abs(y-16)<15;
+                rgba[i*4]=inside?(byte)(38+x*2):(byte)22; rgba[i*4+1]=inside?(byte)(142+y*2):(byte)38;
+                rgba[i*4+2]=inside?(byte)208:(byte)56; rgba[i*4+3]=255;
+            }
+            var pin=GCHandle.Alloc(rgba,GCHandleType.Pinned); pins.Add(pin);
+            const ulong icon=900;
+            textures[icon]=new(pin.AddrOfPinnedObject(),32,32);
+            var wrap=Proxy.For<IDalamudTextureWrap>((m,_) => m.Name=="get_Handle" ? new ImTextureID(icon) : throw new InvalidOperationException(m.Name));
+            var immediate=Proxy.For<ISharedImmediateTexture>((m,_) => m.Name=="GetWrapOrDefault" ? wrap : throw new InvalidOperationException(m.Name));
+            var requested=new HashSet<bool>();
+            Set("textures",Proxy.For<ITextureProvider>((m,a) => {
+                if (m.Name!="GetFromGameIcon" || a is not [GameIconLookup lookup]) throw new InvalidOperationException(m.Name);
+                requested.Add(lookup.ItemHq); return immediate;
+            }));
+            var draw = typeof(Plugin).GetMethod("Draw",Fields)!.CreateDelegate<Action>(plugin);
+            void Frame()
+            {
+                ImGui.NewFrame(); ImGui.SetNextWindowPos(Vector2.Zero); ImGui.SetNextWindowSize(io.DisplaySize);
+                draw(); ImGui.Render();
+                Check(Get<int>("drawFailures")==0 && ImGui.GetDrawData().TotalVtxCount>200,"Window draw");
+            }
+            void Click(Vector2 p)
+            {
+                io.AddMousePosEvent(p.X,p.Y); Frame();
+                io.AddMouseButtonEvent(0,true); Frame();
+                io.AddMouseButtonEvent(0,false); Frame(); Frame();
+            }
+            void Save(string name) => Renderer.Snapshot(Path.Combine(output,name+".png"),textures);
+            ImGuiTabBarPtr FindTabs(int count)
+            {
+                var state=ImGui.GetCurrentContext();
+                for(int i=0;i<state.TabBars.Buf.Size;i++)
+                {
+                    ImGuiTabBarPtr bar = &state.TabBars.Buf.Data[i];
+                    if(bar.Tabs.Size==count && bar.CurrFrameVisible==state.FrameCount) return bar;
+                }
+                throw new InvalidOperationException($"No {count}-tab bar");
+            }
+            Vector2 Center(ImGuiTabBarPtr bar,int i) => new(bar.BarRect.Min.X+bar.Tabs[i].Offset+bar.Tabs[i].Width/2,
+                (bar.BarRect.Min.Y+bar.BarRect.Max.Y)/2);
+            string TabName(ImGuiTabBarPtr bar,int i) =>
+                Marshal.PtrToStringUTF8((nint)(bar.TabsNames.Buf.Data+bar.Tabs[i].NameOffset))!;
+            foreach(var code in Loc.Codes)
+            {
+                Set("language",code);
+                for(int i=0;i<4;i++) Frame();
+                var top=FindTabs(5);
+                var tabs=Enumerable.Range(0,5).Select(i => TabName(top,i).Split("###")[^1]).ToArray();
+                Check(tabs.SequenceEqual(["Inventory","Settings","DependencyInfo","LanguageSettings","Support"]),code+" tab order");
+                Check(FindTabs(4).WidthAllTabs <= 280,code+" bag tabs");
+                Save(code+"-inventory");
+                for(int i=1;i<5;i++) {
+                    Click(Center(FindTabs(5),i));
+                    Check(FindTabs(5).VisibleTabId==FindTabs(5).Tabs[i].ID,code+" open tab "+i);
+                }
+                Click(Center(FindTabs(5),0));
+            }
+            Set("language","ja"); for(int i=0;i<4;i++) Frame();
+            Check(requested.SetEquals([false,true]),"NQ/HQ textures");
+            var bags=FindTabs(4);
+            var first=new Vector2(bags.BarRect.Min.X+22,bags.BarRect.Max.Y+27);
+            Click(first); Check(selections[1].SetEquals([nq]),"NQ stack selected");
+            Click(first + new Vector2(96,0)); Check(selections[1].SetEquals([nq]),"Protected slot disabled");
+            Click(first + new Vector2(48,0)); Check(selections[1].SetEquals([nq,hq]),"HQ stack selected independently");
+            Click(first + new Vector2(48,0)); Check(selections[1].SetEquals([nq]),"HQ deselected independently");
+            // Actual Japanese window controls, with the default 890 × 650 layout.
+            Click(new(291,215));
+            Check(selections[1].SetEquals([nq,nq with {Bag=1}]) && selections[2].SetEquals([nq]), "matching NQ on both characters");
+            Click(new(291,166));
+            Check(Get<bool>("bothQualities"), "include both qualities checkbox");
+            Click(new(291,192));
+            Check(!Get<bool>("allCharacters"), "this character only checkbox");
+            Click(new(291,215));
+            Check(selections[1].SetEquals([nq,hq,nq with {Bag=1}]) && selections[2].SetEquals([nq]), "both qualities, current character only");
+            Click(new(291,192)); Click(new(291,215));
+            Check(selections[2].SetEquals([nq,hq]), "both qualities, all characters");
+            io.AddMousePosEvent(880,635); Frame(); Frame(); Save("ja-selected");
+            Click(Center(FindTabs(4),1));
+            Check(FindTabs(4).VisibleTabId==FindTabs(4).Tabs[1].ID, "second bag tab");
+            Click(Center(FindTabs(4),0));
+            Click(new(328,334));
+            var plan = Get<Line[]>("review");
+            Check(plan.Length==5 && plan.Count(l=>l.Item.Hq)==2 && plan.All(l=>l.Item.Fingerprint!="protected"), "review contents");
+            Frame(); Frame(); Save("ja-review");
+            Click(new(865,200));
+            Check(Get<Line[]>("review").Length==4 && !selections[1].Contains(nq), "remove one reviewed stack");
+            Click(new(42,154));
+            Check(Get<Line[]?>("review")==null && selections.Values.Sum(s=>s.Count)==4, "return to the selection");
+            io.DisplaySize=new(700,520);
+            foreach(var code in Loc.Codes)
+            {
+                Set("language",code);
+                for(int i=0;i<4;i++) Frame();
+                var tab=FindTabs(5);
+                Check(tab.WidthAllTabsIdeal<=tab.BarRect.Max.X-tab.BarRect.Min.X,code+" narrow outer tabs");
+                var state=ImGui.GetCurrentContext();
+                for(int i=0;i<state.Tables.Buf.Size;i++)
+                {
+                    var table=state.Tables.Buf[i];
+                    if(table.LastFrameActive!=state.FrameCount || table.ColumnsCount!=2) continue;
+                    for(int j=0;j<2;j++)
+                    {
+                        var col=table.Columns.Data[j];
+                        Check(col.ContentMaxXUnfrozen<=col.MaxX+1,code+" narrow table column "+j);
+                    }
+                }
+            }
+            io.DisplaySize=new(890,650); Set("language","ja"); Frame(); Frame();
+            Click(Center(FindTabs(5),3));
+            foreach(var (code,selfName) in StandardPluginTabs.Languages.Skip(1).Append(StandardPluginTabs.Languages[0]))
+            {
+                string prior=Get<string>("language");
+                Click(new(68,69));
+                var popups=ImGui.GetCurrentContext().OpenPopupStack;
+                Check(popups.Size==1 && popups[0].Window!=null, "language selector opened");
+                var vertices=popups[0].Window->DrawList->VtxBuffer;
+                var font=FontProxy.Faces[LocalizedFonts.Face(prior)];
+                Vector2? option=null;
+                for(int i=0;i+4*selfName.Length<=vertices.Size;i++)
+                {
+                    int n=0;
+                    for(;n<selfName.Length;n++)
+                    {
+                        var glyph=font.FindGlyphNoFallback(selfName[n]);
+                        if(glyph==null || vertices[i+4*n].Uv!=new Vector2(glyph->U0,glyph->V0)) break;
+                    }
+                    if(n==selfName.Length) { option=(vertices[i].Pos+vertices[i+2].Pos)/2; break; }
+                }
+                Check(option.HasValue,"visible language choice "+selfName);
+                Click(option!.Value);
+                Check(Get<string>("language")==code && Get<Store<Preferences>>("prefs").Value.Language==code, "switch and store "+code);
+            }
+            Console.WriteLine($"Passed {checks} checks; {Loc.Messages.Count} strings × 7 languages, {chars.Length} glyphs × 4 faces. Previews: {output}");
+        }
+        finally
+        {
+            ImGui.DestroyContext(context);
+            foreach(var pin in pins) pin.Free();
+            FontProxy.Release();
+        }
+    }
+}
+
+public class Proxy : DispatchProxy
+{
+    private Func<MethodInfo, object?[], object?> invoke=null!;
+    public static T For<T>(Func<MethodInfo,object?[],object?> call) where T:class {
+        var result=Create<T,Proxy>(); ((Proxy)(object)result).invoke=call; return result;
+    }
+    protected override object? Invoke(MethodInfo? m,object?[]? args)=>invoke(m!,args??[]);
+}
