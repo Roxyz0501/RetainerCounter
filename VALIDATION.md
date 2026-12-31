@@ -1,4 +1,10 @@
-# Retainer Counter 1.0.0.0
+# Retainer Counter 1.0.0.1
+
+The command reference exposes the registered root command and the `stop` subcommand. The seven-language ImGui suite exercised their descriptions, their tab between Settings and Information, and both copy buttons using an isolated clipboard. Additional fixtures checked zero commands, a root-only reference, nested tokens and quoted arguments. The suite passed 4,430 checks with 75 localized resources and 796 characters across four font faces.
+
+The command, tab and information sources matched all three canonical files byte for byte. The bilingual listing uses the same Inventory, Review sale and Sell batch to NPC labels as the window. The package check compares the source and generated manifest strings exactly and verifies all four ZIP members. The 82 offline batch and persistence checks, 25 AutoRetainer bridge checks, and 92 desk contract checks cover the existing sale workflow. This update was verified offline with synthetic UI input and local game sheets.
+
+## Retainer Counter 1.0.0.0
 
 Standalone Dalamud API 15 plugin. The locked Release build passed with zero warnings and zero errors. The package contains RetainerCounter.dll, its generated manifest, the MIT license and an original 512 × 512 PNG. Both shared tab sources matched the workspace templates byte for byte.
 

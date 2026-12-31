@@ -29,7 +29,9 @@ public sealed partial class Plugin
                         }
                         StandardPluginTabs.DrawStandardTrailingTabs(T("Settings"), "Settings", Settings,
                             T("Language"), Language, T("Support"), Support, StandardPluginInfo.Title(language),
-                            () => info.Draw(pi, language));
+                            () => info.Draw(pi, language),
+                            commandsLabel: StandardPluginCommands.Title(language),
+                            drawCommands: () => commandsTab.Draw(language));
                     }
                     finally { ImGui.EndTabBar(); }
                 }

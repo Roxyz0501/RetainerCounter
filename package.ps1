@@ -16,6 +16,13 @@ try {
 
     $build = Join-Path $PSScriptRoot 'RetainerCounter/bin/Release'
     $manifest = Get-Content -LiteralPath (Join-Path $build 'RetainerCounter.json') -Raw -Encoding UTF8 | ConvertFrom-Json
+    $source = Get-Content -LiteralPath 'RetainerCounter/RetainerCounter.json' -Raw -Encoding UTF8 | ConvertFrom-Json
+    foreach ($field in 'InternalName', 'AssemblyVersion', 'Punchline', 'Description') {
+        if ([string]::IsNullOrWhiteSpace($source.$field) -or
+            ![string]::Equals($source.$field, $manifest.$field, [StringComparison]::Ordinal)) {
+            throw "Packaged $field differs from the source manifest."
+        }
+    }
     $version = [Reflection.AssemblyName]::GetAssemblyName((Join-Path $build 'RetainerCounter.dll')).Version.ToString()
     if ($manifest.AssemblyVersion -ne $version -or $manifest.Author -ne 'Roxyz0501' -or
         $manifest.InternalName -ne 'RetainerCounter' -or $manifest.DalamudApiLevel -ne 15 -or

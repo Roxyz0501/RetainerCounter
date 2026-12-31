@@ -9,6 +9,7 @@ namespace RetainerCounter;
 public sealed partial class Plugin : IDalamudPlugin
 {
     private const string Command = "/retainercounter";
+    private const string StopCommand = "stop";
     private readonly IDalamudPluginInterface pi;
     private readonly ICommandManager commands;
     private readonly IFramework framework;
@@ -26,6 +27,7 @@ public sealed partial class Plugin : IDalamudPlugin
     private readonly Batch batch;
     private readonly LocalizedFonts fonts;
     private readonly StandardPluginInfo info;
+    private readonly StandardPluginCommands commandsTab = CreateCommandReference();
     private readonly object gate = new();
     private readonly CancellationTokenRegistration shutdown, unloading;
     private readonly Dictionary<ulong, HashSet<Stack>> selections = [];
@@ -54,9 +56,9 @@ public sealed partial class Plugin : IDalamudPlugin
         archive = new(Path.Combine(folder, "bags"), Report);
         language = Loc.Normalize(prefs.Value.Language) ?? InitialLanguage();
         if (language != prefs.Value.Language) prefs.Edit(p => p.Language = language);
-        fonts = new(pi.UiBuilder.FontAtlas, [Loc.InfoGlyphs]);
-        info = new(new PluginDependency("AutoRetainer", "AutoRetainer", true, Purpose("ArPurpose")),
-            new PluginDependency("Lifestream", "Lifestream", false, Purpose("LsPurpose")));
+        fonts = new(pi.UiBuilder.FontAtlas, Loc.Codes.Select(commandsTab.GetFontText).Append(Loc.InfoGlyphs));
+        info = new(new PluginDependency("AutoRetainer", "AutoRetainer", true, LocalizedText("ArPurpose")),
+            new PluginDependency("Lifestream", "Lifestream", false, LocalizedText("LsPurpose")));
         commandInfo = new(OnCommand) { HelpMessage = T("Command") };
         if (!commands.AddHandler(Command, commandInfo))
         {
@@ -84,7 +86,11 @@ public sealed partial class Plugin : IDalamudPlugin
         return Loc.Resolve(null, game, ui);
     }
 
-    private static InfoText Purpose(string key)
+    internal static StandardPluginCommands CreateCommandReference() => new(
+        new PluginCommand(Command, LocalizedText("CommandToggle")),
+        new PluginCommand(Command, LocalizedText("CommandStop"), [StopCommand]));
+
+    private static InfoText LocalizedText(string key)
     {
         string L(string code) => Loc.Get(code, key);
         return new(L("en"), L("ja"), L("de"), L("fr"), L("ko"), L("zh-Hans"), L("zh-Hant"));
@@ -93,7 +99,7 @@ public sealed partial class Plugin : IDalamudPlugin
     private void Open() { open = true; drawFailures = 0; MarkDirty(); }
     private void OnCommand(string _, string args)
     {
-        if (args.Trim().Equals("stop", StringComparison.OrdinalIgnoreCase)) Cancel();
+        if (args.Trim().Equals(StopCommand, StringComparison.OrdinalIgnoreCase)) Cancel();
         else if (!open) Open(); else open = false;
     }
     private void Cancel()

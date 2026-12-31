@@ -14,7 +14,7 @@ using Dalamud.Plugin.Services;
 using RetainerCounter;
 using Roxyz0501.Dalamud.CommonUi;
 
-internal static unsafe class Program
+internal static unsafe partial class Program
 {
     private const BindingFlags Fields = BindingFlags.NonPublic | BindingFlags.Instance;
     private static int checks;
@@ -34,7 +34,10 @@ internal static unsafe class Program
         var context = ImGui.CreateContext();
         var io = ImGui.GetIO();
         io.IniFilename = null; io.DisplaySize = new(890,650); io.DeltaTime = 1f/60; io.ConfigInputTrickleEventQueue = false;
-        using var fonts = new LocalizedFonts(DispatchProxy.Create<IFontAtlas, FontProxy>(), [Loc.InfoGlyphs]);
+        var commands = Plugin.CreateCommandReference();
+        io.SetClipboardTextFn = (void*)(delegate* unmanaged[Cdecl]<void*, byte*, void>)&CaptureClipboard;
+        using var fonts = new LocalizedFonts(DispatchProxy.Create<IFontAtlas, FontProxy>(),
+            Loc.Codes.Select(commands.GetFontText).Append(Loc.InfoGlyphs));
         io.Fonts.Build();
         var textures = Renderer.ReadTextures();
         var pins = new List<GCHandle>();
@@ -42,7 +45,7 @@ internal static unsafe class Program
         {
             var labels = (InfoText[])typeof(StandardPluginInfo).GetField("labels", BindingFlags.Static | BindingFlags.NonPublic)!.GetValue(null)!;
             var sharedText = string.Concat(labels.SelectMany(label => Loc.Codes.Select(label.Get)));
-            var chars = (Loc.FontText + Loc.InfoGlyphs + sharedText).Distinct().Where(c => !char.IsControl(c)).ToArray();
+            var chars = (Loc.FontText + Loc.InfoGlyphs + sharedText + string.Concat(Loc.Codes.Select(commands.GetFontText))).Distinct().Where(c => !char.IsControl(c)).ToArray();
             foreach (var face in FontProxy.Faces)
                 foreach (var c in chars) Check(face.FindGlyphNoFallback(c) != null, $"Missing glyph U+{(int)c:X4}");
             Check(FontProxy.Faces.Count == 4 && Loc.Codes.Select(LocalizedFonts.Face).SequenceEqual([0,0,0,0,1,2,3]), "Font faces");
@@ -82,6 +85,7 @@ internal static unsafe class Program
             cache.Add(100U,Activator.CreateInstance(infoType,"Azure Shard",110U,4U,999U,false,false,true));
             Set("host",RuntimeHelpers.GetUninitializedObject(typeof(SaleHost)));
             Set("prefs",new Store<Preferences>(Path.Combine(syntheticDir,"prefs.json"),_ => true));
+            Set("commandsTab", commands);
             Set("commandInfo",new CommandInfo((_,_)=>{}));
             Set("info",new StandardPluginInfo(new PluginDependency("AutoRetainer","AutoRetainer",true,
                 new InfoText("AR","AR","AR","AR","AR","AR","AR"))));
@@ -139,16 +143,24 @@ internal static unsafe class Program
             {
                 Set("language",code);
                 for(int i=0;i<4;i++) Frame();
-                var top=FindTabs(5);
-                var tabs=Enumerable.Range(0,5).Select(i => TabName(top,i).Split("###")[^1]).ToArray();
-                Check(tabs.SequenceEqual(["Inventory","Settings","DependencyInfo","LanguageSettings","Support"]),code+" tab order");
+                var top=FindTabs(6);
+                var tabs=Enumerable.Range(0,6).Select(i => TabName(top,i).Split("###")[^1]).ToArray();
+                Check(tabs.SequenceEqual(["Inventory","Settings","PluginCommandReference","DependencyInfo","LanguageSettings","Support"]),code+" tab order");
                 Check(FindTabs(4).WidthAllTabs <= 280,code+" bag tabs");
                 Save(code+"-inventory");
-                for(int i=1;i<5;i++) {
-                    Click(Center(FindTabs(5),i));
-                    Check(FindTabs(5).VisibleTabId==FindTabs(5).Tabs[i].ID,code+" open tab "+i);
+                for(int i=1;i<6;i++) {
+                    Click(Center(FindTabs(6),i));
+                    Check(FindTabs(6).VisibleTabId==FindTabs(6).Tabs[i].ID,code+" open tab "+i);
+                    if (i == 2)
+                    {
+                        Check(TabName(FindTabs(6),i) == StandardPluginCommands.Title(code) + "###PluginCommandReference",
+                            code + " command title");
+                        CheckCommandRows(code, draw, Frame, Click);
+                        Check(Get<bool>("open") && Get<Line[]?>("submitted") == null && !Get<Batch>("batch").Active,
+                            "copy has no effect on the command handler or sale queue");
+                    }
                 }
-                Click(Center(FindTabs(5),0));
+                Click(Center(FindTabs(6),0));
             }
             Set("language","ja"); for(int i=0;i<4;i++) Frame();
             Check(requested.SetEquals([false,true]),"NQ/HQ textures");
@@ -186,7 +198,7 @@ internal static unsafe class Program
             {
                 Set("language",code);
                 for(int i=0;i<4;i++) Frame();
-                var tab=FindTabs(5);
+                var tab=FindTabs(6);
                 Check(tab.WidthAllTabsIdeal<=tab.BarRect.Max.X-tab.BarRect.Min.X,code+" narrow outer tabs");
                 var state=ImGui.GetCurrentContext();
                 for(int i=0;i<state.Tables.Buf.Size;i++)
@@ -201,7 +213,7 @@ internal static unsafe class Program
                 }
             }
             io.DisplaySize=new(890,650); Set("language","ja"); Frame(); Frame();
-            Click(Center(FindTabs(5),3));
+            Click(Center(FindTabs(6),4));
             foreach(var (code,selfName) in StandardPluginTabs.Languages.Skip(1).Append(StandardPluginTabs.Languages[0]))
             {
                 string prior=Get<string>("language");
@@ -225,6 +237,10 @@ internal static unsafe class Program
                 Click(option!.Value);
                 Check(Get<string>("language")==code && Get<Store<Preferences>>("prefs").Value.Language==code, "switch and store "+code);
             }
+            Set("language","en");
+            Frame(); Frame();
+            Click(Center(FindTabs(6),2));
+            CheckSyntheticCommands(reference => Set("commandsTab", reference), draw, Frame, Click);
             Console.WriteLine($"Passed {checks} checks; {Loc.Messages.Count} strings × 7 languages, {chars.Length} glyphs × 4 faces. Previews: {output}");
         }
         finally

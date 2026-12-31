@@ -143,6 +143,24 @@
     "输入 /retainercounter 打开或关闭窗口，输入 /retainercounter stop 停止执行",
     "輸入 /retainercounter 開啟或關閉視窗，輸入 /retainercounter stop 停止執行"
   ],
+  "CommandToggle": [
+    "所持品と売却対象を確認するウィンドウを開閉します。",
+    "Open or close the window showing your inventory and selected sale items.",
+    "Öffnet oder schließt das Fenster mit dem Inventar und den zum Verkauf ausgewählten Gegenständen.",
+    "Ouvre ou ferme la fenêtre qui affiche l’inventaire et les objets sélectionnés pour la vente.",
+    "소지품과 판매 대상으로 선택한 아이템을 보여 주는 창을 열거나 닫습니다.",
+    "打开或关闭显示背包和已选待售物品的窗口。",
+    "開啟或關閉顯示背包及已選待售物品的視窗。"
+  ],
+  "CommandStop": [
+    "売却確認をキャンセルするか、実行中の一括売却を停止します。",
+    "Cancel the sale review or stop the current batch sale.",
+    "Bricht die Verkaufsbestätigung ab oder stoppt den laufenden Sammelverkauf.",
+    "Annule la confirmation de vente ou arrête la vente groupée en cours.",
+    "판매 확인을 취소하거나 진행 중인 일괄 판매를 중지합니다.",
+    "取消出售确认或停止正在进行的批量出售。",
+    "取消出售確認或停止進行中的批次出售。"
+  ],
   "Refresh": [
     "一覧を更新",
     "Refresh lists",
