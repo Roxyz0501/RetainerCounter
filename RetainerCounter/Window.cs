@@ -48,6 +48,17 @@ public sealed partial class Plugin
 
     private void DrawInventory()
     {
+        DrawPlaybackControls();
+        ImGui.Separator();
+        var body = review != null ? "###ReviewBody" :
+            batch.Active || submitted != null ? "###SaleBody" : "###InventoryBody";
+        var visible = ImGui.BeginChild(body, Vector2.Zero);
+        try { if (visible) DrawInventoryBody(); }
+        finally { ImGui.EndChild(); }
+    }
+
+    private void DrawInventoryBody()
+    {
         if (issue.Length != 0) ImGui.TextWrapped(T(issue));
         if (host.ReleaseFailed)
         {
@@ -57,11 +68,12 @@ public sealed partial class Plugin
         else if (host.PendingClose) ImGui.TextWrapped(T("CloseManually"));
         if (batch.Active || submitted != null)
         {
-            ImGui.TextColored(Accent, T(batch.Active ? batch.Phase.ToString() : "Starting"));
+            var status = batch.Paused ? "Paused" : batch.PauseRequested ? "Pausing" :
+                batch.Active ? batch.Phase.ToString() : "Starting";
+            ImGui.TextColored(Accent, T(status));
             if (batch.Current is { } line) GameText($"{line.Name}@{line.World}   {reader.Name(line.Item)} ×{line.Item.Quantity:N0}");
             ImGui.ProgressBar((float)(batch.Confirmed + batch.Skipped) / Math.Max(1, batch.Total), new(-1, 21),
                 $"{batch.Confirmed + batch.Skipped} / {batch.Total}");
-            if (ImGui.Button(T("Stop") + "###Stop")) Cancel();
             ImGui.TextWrapped(T("CancelHint"));
             return;
         }
@@ -147,9 +159,6 @@ public sealed partial class Plugin
                 if (count > 0)
                 {
                     ImGui.TextUnformatted(string.Format(T("StackCount"), count));
-                    ImGui.BeginDisabled(host.PendingClose);
-                    try { if (ImGui.Button(T("Review") + "###Review")) { review = BuildPlan(); added = null; } }
-                    finally { ImGui.EndDisabled(); }
                     if (ImGui.SmallButton(T("Clear") + "###Clear")) { selections.Clear(); added = null; }
                 }
             }
@@ -169,14 +178,6 @@ public sealed partial class Plugin
         ImGui.TextWrapped(T("Buyback"));
         ImGui.TextUnformatted($"{string.Format(T("StackCount"), plan.Length)}    {T("Estimate")}   {plan.Sum(l => (long)l.Item.Quantity * l.Price):N0} gil");
         if (ImGui.Button(T("Back") + "###Back")) { review = null; return; }
-        ImGui.SameLine();
-        ImGui.BeginDisabled(plan.Length == 0);
-        try
-        {
-            if (ImGui.Button(T("SellBatch") + "###Submit"))
-            { submitted = plan; review = null; return; }
-        }
-        finally { ImGui.EndDisabled(); }
         if (!ImGui.BeginTable("###ReviewList", 4, ImGuiTableFlags.RowBg | ImGuiTableFlags.BordersInnerH | ImGuiTableFlags.ScrollY, new(0, Math.Max(150, ImGui.GetContentRegionAvail().Y - 4)))) return;
         try
         {

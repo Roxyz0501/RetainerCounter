@@ -179,6 +179,96 @@
     "完成或停止时在聊天栏通知",
     "完成或停止時在聊天欄通知"
   ],
+  "Start": [
+    "開始",
+    "Start",
+    "Starten",
+    "Démarrer",
+    "시작",
+    "开始",
+    "開始"
+  ],
+  "Pause": [
+    "一時停止",
+    "Pause",
+    "Pausieren",
+    "Pause",
+    "일시 정지",
+    "暂停",
+    "暫停"
+  ],
+  "Resume": [
+    "再開",
+    "Resume",
+    "Fortsetzen",
+    "Reprendre",
+    "재개",
+    "继续",
+    "繼續"
+  ],
+  "Paused": [
+    "一時停止中",
+    "Paused",
+    "Pausiert",
+    "En pause",
+    "일시 정지됨",
+    "已暂停",
+    "已暫停"
+  ],
+  "Pausing": [
+    "進行中の操作が終わると一時停止します。",
+    "Pausing when the current operation finishes.",
+    "Die Pause beginnt, sobald der laufende Vorgang abgeschlossen ist.",
+    "La pause commencera à la fin de l’opération en cours.",
+    "진행 중인 작업이 끝나면 일시 정지합니다.",
+    "当前操作完成后将暂停。",
+    "目前操作完成後將暫停。"
+  ],
+  "StartHint": [
+    "バッグで売りたい品を選んでから、売却明細を開きます。",
+    "Select items in your bags, then open the sale review.",
+    "Wähle Gegenstände in deinen Taschen aus und öffne dann die Verkaufsübersicht.",
+    "Sélectionnez les objets dans vos sacs, puis ouvrez le récapitulatif de la vente.",
+    "가방에서 판매할 물품을 선택한 뒤 판매 내역을 확인하세요.",
+    "在背包中选择物品，然后打开出售明细。",
+    "在背包中選取物品，然後開啟出售明細。"
+  ],
+  "ConfirmSaleHint": [
+    "この明細の品を、表示された数量でNPCに売却します。",
+    "Sell the listed items to the NPC in the quantities shown.",
+    "Verkaufe die aufgeführten Gegenstände in den angezeigten Mengen an den NPC.",
+    "Vendre au PNJ les objets du récapitulatif dans les quantités indiquées.",
+    "내역에 표시된 수량만큼 NPC에게 판매합니다.",
+    "按明细所示数量将物品出售给NPC。",
+    "依明細所示數量將物品出售給NPC。"
+  ],
+  "PauseHint": [
+    "次の操作を一時停止します。送信済みの操作は結果を確認してから止まります。",
+    "Pause before the next operation. An action already sent is checked first.",
+    "Vor dem nächsten Vorgang pausieren. Eine bereits gesendete Aktion wird zuerst geprüft.",
+    "Mettre en pause avant la prochaine opération. Une action déjà envoyée est d’abord vérifiée.",
+    "다음 작업 전에 일시 정지합니다. 이미 전송된 작업은 먼저 결과를 확인합니다.",
+    "在下一步操作前暂停。已发出的操作会先核对结果。",
+    "在下一步操作前暫停。已送出的操作會先核對結果。"
+  ],
+  "ResumeHint": [
+    "現在の売却リストの処理を続けます。",
+    "Continue processing the current sale list.",
+    "Die aktuelle Verkaufsliste weiter abarbeiten.",
+    "Poursuivre le traitement de la liste de vente en cours.",
+    "현재 판매 목록의 처리를 이어갑니다.",
+    "继续处理当前出售清单。",
+    "繼續處理目前的出售清單。"
+  ],
+  "StopHint": [
+    "残りの売却を中止します。すでに依頼した売却やキャラクター切り替えは続く場合があります。",
+    "Stop the remaining sales. A sale or character switch already requested may still finish.",
+    "Die verbleibenden Verkäufe abbrechen. Ein angeforderter Verkauf oder Figurenwechsel kann noch abgeschlossen werden.",
+    "Arrêter les ventes restantes. Une vente ou un changement de personnage déjà demandé peut encore aboutir.",
+    "남은 판매를 중지합니다. 이미 요청한 판매나 캐릭터 전환은 완료될 수 있습니다.",
+    "停止剩余出售操作。已请求的出售或角色切换仍可能完成。",
+    "停止剩餘出售操作。已請求的出售或角色切換仍可能完成。"
+  ],
   "Stop": [
     "停止",
     "Stop",

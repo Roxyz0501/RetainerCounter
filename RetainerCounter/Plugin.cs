@@ -70,7 +70,7 @@ public sealed partial class Plugin : IDalamudPlugin
         inventory.InventoryChangedRaw += InventoryChanged;
         client.Login += Login;
         client.Logout += Logout;
-        pi.UiBuilder.Draw += Draw;
+        pi.UiBuilder.Draw += DrawWindow;
         pi.UiBuilder.OpenConfigUi += Open;
         pi.UiBuilder.OpenMainUi += Open;
         shutdown = lifetime.GameShuttingDownToken.Register(Shutdown);
@@ -96,11 +96,22 @@ public sealed partial class Plugin : IDalamudPlugin
         return new(L("en"), L("ja"), L("de"), L("fr"), L("ko"), L("zh-Hans"), L("zh-Hant"));
     }
     private string T(string key) => Loc.Get(language, key);
+    private void DrawWindow()
+    {
+        if (!open || stopping) return;
+        // A toolbar click and a framework sale step must see the same batch state.
+        lock (gate) Draw();
+    }
+
     private void Open() { open = true; drawFailures = 0; MarkDirty(); }
     private void OnCommand(string _, string args)
     {
-        if (args.Trim().Equals(StopCommand, StringComparison.OrdinalIgnoreCase)) Cancel();
-        else if (!open) Open(); else open = false;
+        lock (gate)
+        {
+            if (stopping) return;
+            if (args.Trim().Equals(StopCommand, StringComparison.OrdinalIgnoreCase)) Cancel();
+            else if (!open) Open(); else open = false;
+        }
     }
     private void Cancel()
     {
@@ -200,7 +211,7 @@ public sealed partial class Plugin : IDalamudPlugin
             stopping = true;
             framework.Update -= Update; client.Logout -= Logout; client.Login -= Login;
             inventory.InventoryChangedRaw -= InventoryChanged;
-            pi.UiBuilder.Draw -= Draw; pi.UiBuilder.OpenConfigUi -= Open; pi.UiBuilder.OpenMainUi -= Open;
+            pi.UiBuilder.Draw -= DrawWindow; pi.UiBuilder.OpenConfigUi -= Open; pi.UiBuilder.OpenMainUi -= Open;
             commands.RemoveHandler(Command);
             try { bridge.Dispose(); }
             finally { archive.Dispose(); prefs.Dispose(); }

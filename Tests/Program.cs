@@ -228,6 +228,7 @@ void StorageChecks(string root)
 
 RouteChecks();
 ReceiptChecks();
+PlaybackChecks.Run(Check);
 var scratch = Directory.CreateDirectory(Path.Combine(AppContext.BaseDirectory, "synthetic-" + Guid.NewGuid().ToString("N")));
 try
 {
@@ -261,8 +262,8 @@ namespace RetainerCounter
         public ulong? SnapshotCid { get; set; }
         public bool Ready { get; set; } = true;
         public bool TravelSafe => true;
-        public bool Allow = true, NoWallet, ThrowOnRecord;
-        public int Starts, Releases, ConfirmPrompts;
+        public bool Allow = true, NoWallet, ThrowOnRecord, WaitingForMenu;
+        public int Starts, Releases, ConfirmPrompts, SellCalls, CloseCalls;
         public uint Gil = 100;
         public ulong Retainer = 101;
         public readonly List<ulong> Switches = [];
@@ -276,11 +277,13 @@ namespace RetainerCounter
         public DeskResult Sell(Stack item)
         {
             if (Journal.LastOrDefault().Action != "intent") throw new InvalidOperationException("No durable intent before dispatch");
+            SellCalls++;
+            if (WaitingForMenu) return DeskResult.Waiting;
             Sales.Add(item);
             return DeskResult.Done;
         }
         public DeskResult Confirmation(Stack item) { ConfirmPrompts++; return DeskResult.Waiting; }
-        public DeskResult Close() => DeskResult.Done;
+        public DeskResult Close() { CloseCalls++; return DeskResult.Done; }
         public Snapshot? Capture() => Bags.TryGetValue(Cid, out var items)
             ? new Snapshot(SnapshotCid ?? Cid, "Example", "World", items) : null;
         public bool Allowed(Line line) => Allow;

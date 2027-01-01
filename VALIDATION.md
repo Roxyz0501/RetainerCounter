@@ -1,4 +1,10 @@
-# Retainer Counter 1.0.0.1
+# Retainer Counter 1.0.0.2
+
+The headless ImGui suite passed 4,756 checks. It clicked Start, confirmed the sale review, paused, resumed and stopped batches. It also checked the double-click guard and verified that all three controls stay in place while a reduced-height inventory scrolls. The suite covered 85 localized resources in seven languages and 818 characters across four font faces.
+
+The 120 offline checks included 38 playback regressions covering paused deadlines, character identity on resume, outstanding character transfers, pending sale receipts, retainer dismissal and cancellation. The bridge suite passed 25 checks and the local game-sheet suite passed 92. Real character switching and NPC sales were not exercised in the game client.
+
+## Retainer Counter 1.0.0.1
 
 The command reference exposes the registered root command and the `stop` subcommand. The seven-language ImGui suite exercised their descriptions, their tab between Settings and Information, and both copy buttons using an isolated clipboard. Additional fixtures checked zero commands, a root-only reference, nested tokens and quoted arguments. The suite passed 4,430 checks with 75 localized resources and 796 characters across four font faces.
 

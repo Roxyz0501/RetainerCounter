@@ -31,9 +31,10 @@ internal sealed class Batch(ISaleHost host)
     private int index;
     private bool leased;
     private long deadline;
+    private long? pausedAt;
     private Guid transaction;
     private Wallet before;
-    private ulong from;
+    private ulong sessionCid;
     private int beforeCount;
     public int Confirmed { get; private set; }
     public int Skipped { get; private set; }
@@ -41,6 +42,8 @@ internal sealed class Batch(ISaleHost host)
     public Line? Current => index < Total ? lines[index] : null;
     public Stage Phase { get; private set; }
     public bool Active => Phase != Stage.Idle;
+    public bool PauseRequested { get; private set; }
+    public bool Paused => PauseRequested && pausedAt.HasValue;
     public string Message { get; private set; } = "";
     public readonly List<(Line Item, string Status)> Results = [];
 
@@ -54,7 +57,8 @@ internal sealed class Batch(ISaleHost host)
             plan.Select(l => (l.Cid, l.Item.Bag, l.Item.Slot)).Distinct().Count() != plan.Length)
             throw new ArgumentException("Invalid sale plan.");
         // Finish the logged-in character first and visit each remaining character only once.
-        lines = plan.GroupBy(l => l.Cid).OrderByDescending(g => g.Key == host.Cid)
+        sessionCid = host.Cid;
+        lines = plan.GroupBy(l => l.Cid).OrderByDescending(g => g.Key == sessionCid)
             .SelectMany(g => g.OrderBy(l => l.Item.Bag).ThenBy(l => l.Item.Slot)).ToArray();
         index = Confirmed = Skipped = 0;
         Results.Clear();
@@ -66,6 +70,30 @@ internal sealed class Batch(ISaleHost host)
     {
         Phase = phase;
         deadline = now + seconds * 1000L;
+        HoldIfReady(now);
+    }
+
+    public void Pause(long now)
+    {
+        if (!Active || PauseRequested) return;
+        PauseRequested = true;
+        HoldIfReady(now);
+    }
+
+    private void HoldIfReady(long now)
+    {
+        // An accepted switch or sale still needs its bounded arrival/receipt check.
+        // Finish closing an owned desk before holding at the next character.
+        if (PauseRequested && Phase is Stage.Route or Stage.Opening or Stage.Check or Stage.Selling)
+            pausedAt = now;
+    }
+
+    public void Resume(long now)
+    {
+        if (!PauseRequested) return;
+        if (pausedAt is { } start) deadline += Math.Max(0, now - start);
+        PauseRequested = false;
+        // The next tick checks the paused session's identity before taking any action.
     }
 
     public void Stop(string message = "Stopped")
@@ -78,6 +106,8 @@ internal sealed class Batch(ISaleHost host)
         }
         else Message = message;
         Phase = Stage.Idle;
+        PauseRequested = false;
+        pausedAt = null;
         if (leased) { leased = false; host.Release(); }
     }
 
@@ -95,6 +125,12 @@ internal sealed class Batch(ISaleHost host)
 
     private void Step(long now)
     {
+        if (pausedAt.HasValue)
+        {
+            if (host.Cid != sessionCid) { Stop("ChangedCharacter"); return; }
+            if (PauseRequested) return;
+            pausedAt = null;
+        }
         if (now >= deadline)
         {
             Stop(Phase switch { Stage.Arrival => "TravelTimeout", Stage.Opening => "DeskFailed", _ => "Timeout" });
@@ -118,10 +154,10 @@ internal sealed class Batch(ISaleHost host)
         if (line == null) { Stop("Finished"); return; }
         if (Phase == Stage.Route)
         {
-            if (!host.Ready || host.Cid == 0) { Stop("ArBusy"); return; }
-            if (host.Cid != line.Cid)
+            sessionCid = host.Cid;
+            if (!host.Ready || sessionCid == 0) { Stop("ArBusy"); return; }
+            if (sessionCid != line.Cid)
             {
-                from = host.Cid;
                 if (!host.TravelSafe || !host.Switch(line)) { Stop("TravelFailed"); return; }
                 Next(Stage.Arrival, now, 180);
                 return;
@@ -134,9 +170,12 @@ internal sealed class Batch(ISaleHost host)
         if (Phase == Stage.Arrival)
         {
             var cid = host.Cid;
-            if (cid != 0 && cid != from && cid != line.Cid) { Stop("ChangedCharacter"); return; }
+            if (cid != 0 && cid != sessionCid && cid != line.Cid) { Stop("ChangedCharacter"); return; }
             if (cid == line.Cid && host.Ready && host.Capture()?.Cid == cid)
+            {
+                sessionCid = cid;
                 Next(Stage.Route, now, 20);
+            }
             return;
         }
         if (host.Cid != line.Cid) { Stop("ChangedCharacter"); return; }

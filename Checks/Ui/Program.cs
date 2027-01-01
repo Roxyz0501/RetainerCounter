@@ -90,7 +90,8 @@ internal static unsafe partial class Program
             Set("info",new StandardPluginInfo(new PluginDependency("AutoRetainer","AutoRetainer",true,
                 new InfoText("AR","AR","AR","AR","AR","AR","AR"))));
             Set("open",true); Set("issue",""); Set("allCharacters",true); Set("reader",reader); Set("archive",archive);
-            Set("batch",new Batch(null!)); Set("fonts",fonts); Set("selections", selections);
+            var batch = new Batch(new UiPlaybackHost());
+            Set("batch",batch); Set("fonts",fonts); Set("selections", selections);
             Set("log",Proxy.For<IPluginLog>((m,a) => throw new InvalidOperationException(m.Name,a.OfType<Exception>().FirstOrDefault())));
             Set("pi",Proxy.For<IDalamudPluginInterface>((m,_) => m.Name == "get_InstalledPlugins" ?
                 Array.CreateInstance(m.ReturnType.GetGenericArguments().Single(),0) : throw new InvalidOperationException(m.Name)));
@@ -114,7 +115,8 @@ internal static unsafe partial class Program
             var draw = typeof(Plugin).GetMethod("Draw",Fields)!.CreateDelegate<Action>(plugin);
             void Frame()
             {
-                ImGui.NewFrame(); ImGui.SetNextWindowPos(Vector2.Zero); ImGui.SetNextWindowSize(io.DisplaySize);
+                ImGui.NewFrame(); ImGui.SetNextWindowPos(Vector2.Zero);
+                ImGui.SetWindowSize("Retainer Counter###RetainerCounter", io.DisplaySize);
                 draw(); ImGui.Render();
                 Check(Get<int>("drawFailures")==0 && ImGui.GetDrawData().TotalVtxCount>200,"Window draw");
             }
@@ -125,6 +127,20 @@ internal static unsafe partial class Program
                 io.AddMouseButtonEvent(0,false); Frame(); Frame();
             }
             void Save(string name) => Renderer.Snapshot(Path.Combine(output,name+".png"),textures);
+            Vector2 Label(string key, float minX = 0) => LabelPoint(Loc.Get(Get<string>("language"), key), Get<string>("language"), minX);
+            void Press(string key) => Click(Label(key));
+            (Vector2 Start, Vector2 Pause, Vector2 Stop) Toolbar(string playKey = "Start", string pauseKey = "Pause")
+            {
+                var play = Label(playKey);
+                var pause = Label(pauseKey, play.X + 1);
+                // In Japanese, the word for stop can also be the suffix of pause.
+                var stop = Label("Stop", pause.X + ImGui.CalcTextSize("xx").X + 28);
+                var tabBottom = FindTabs(6).BarRect.Max.Y;
+                Check(play.Y > tabBottom && play.Y < tabBottom + 38 &&
+                      Math.Abs(play.Y - pause.Y) <= 8 && Math.Abs(play.Y - stop.Y) <= 8 && stop.X > pause.X,
+                    "play, pause/resume and stop share the first row under Inventory");
+                return (play, pause, stop);
+            }
             ImGuiTabBarPtr FindTabs(int count)
             {
                 var state=ImGui.GetCurrentContext();
@@ -147,6 +163,7 @@ internal static unsafe partial class Program
                 var tabs=Enumerable.Range(0,6).Select(i => TabName(top,i).Split("###")[^1]).ToArray();
                 Check(tabs.SequenceEqual(["Inventory","Settings","PluginCommandReference","DependencyInfo","LanguageSettings","Support"]),code+" tab order");
                 Check(FindTabs(4).WidthAllTabs <= 280,code+" bag tabs");
+                Toolbar();
                 Save(code+"-inventory");
                 for(int i=1;i<6;i++) {
                     Click(Center(FindTabs(6),i));
@@ -163,6 +180,29 @@ internal static unsafe partial class Program
                 Click(Center(FindTabs(6),0));
             }
             Set("language","ja"); for(int i=0;i<4;i++) Frame();
+            Set("archive", new InventoryArchive(syntheticDir, (_,_) => {}));
+            Frame(); Frame();
+            var emptyBar = Toolbar();
+            Check(emptyBar.Start.Y < Label("NoBags").Y, "controls before empty-inventory guidance");
+            Click(emptyBar.Start); Click(emptyBar.Pause); Click(emptyBar.Stop);
+            Check(!batch.Active && Get<Line[]?>("review") == null && Get<Line[]?>("submitted") == null,
+                "empty toolbar cannot start, pause or submit");
+            Set("archive", archive);
+            Frame(); Frame();
+            io.DisplaySize = new(700, 300);
+            Frame(); Frame();
+            var beforeScroll = Toolbar();
+            io.AddMousePosEvent(200, 240);
+            Frame(); Frame();
+            var scrollBody = ImGui.GetCurrentContext().HoveredWindow;
+            Check(!scrollBody.IsNull && scrollBody.ScrollMax.Y > 0, "inventory body can scroll");
+            io.AddMouseWheelEvent(0, -4);
+            Frame(); Frame();
+            Check(scrollBody.Scroll.Y > 0 && Toolbar() == beforeScroll, "scrolling inventory keeps playback controls fixed");
+            io.AddMouseWheelEvent(0, 20);
+            Frame(); Frame();
+            io.DisplaySize = new(890, 650);
+            Frame(); Frame();
             Check(requested.SetEquals([false,true]),"NQ/HQ textures");
             var bags=FindTabs(4);
             var first=new Vector2(bags.BarRect.Min.X+22,bags.BarRect.Max.Y+27);
@@ -171,28 +211,66 @@ internal static unsafe partial class Program
             Click(first + new Vector2(48,0)); Check(selections[1].SetEquals([nq,hq]),"HQ stack selected independently");
             Click(first + new Vector2(48,0)); Check(selections[1].SetEquals([nq]),"HQ deselected independently");
             // Actual Japanese window controls, with the default 890 × 650 layout.
-            Click(new(291,215));
+            Press("AddTargets");
             Check(selections[1].SetEquals([nq,nq with {Bag=1}]) && selections[2].SetEquals([nq]), "matching NQ on both characters");
-            Click(new(291,166));
+            Press("Both");
             Check(Get<bool>("bothQualities"), "include both qualities checkbox");
-            Click(new(291,192));
+            Press("AllChars");
             Check(!Get<bool>("allCharacters"), "this character only checkbox");
-            Click(new(291,215));
+            Press("AddTargets");
             Check(selections[1].SetEquals([nq,hq,nq with {Bag=1}]) && selections[2].SetEquals([nq]), "both qualities, current character only");
-            Click(new(291,192)); Click(new(291,215));
+            Press("AllChars"); Press("AddTargets");
             Check(selections[2].SetEquals([nq,hq]), "both qualities, all characters");
             io.AddMousePosEvent(880,635); Frame(); Frame(); Save("ja-selected");
             Click(Center(FindTabs(4),1));
             Check(FindTabs(4).VisibleTabId==FindTabs(4).Tabs[1].ID, "second bag tab");
             Click(Center(FindTabs(4),0));
-            Click(new(328,334));
+            Click(Toolbar().Start);
             var plan = Get<Line[]>("review");
             Check(plan.Length==5 && plan.Count(l=>l.Item.Hq)==2 && plan.All(l=>l.Item.Fingerprint!="protected"), "review contents");
             Frame(); Frame(); Save("ja-review");
-            Click(new(865,200));
+            var reviewBar = Toolbar("SellBatch");
+            Check(reviewBar.Start.Y < Label("Review").Y && Get<Line[]?>("submitted") == null, "review before any submission");
+            Click(reviewBar.Start);
+            Check(Get<Line[]?>("submitted") == null && Get<Line[]?>("review") == plan, "rapid second click cannot approve");
+            Press("Remove");
             Check(Get<Line[]>("review").Length==4 && !selections[1].Contains(nq), "remove one reviewed stack");
-            Click(new(42,154));
+            Press("Back");
             Check(Get<Line[]?>("review")==null && selections.Values.Sum(s=>s.Count)==4, "return to the selection");
+            Click(Toolbar().Start);
+            Click(Toolbar("SellBatch").Stop);
+            Check(Get<Line[]?>("review") == null && Get<Line[]?>("submitted") == null && selections.Values.Sum(s => s.Count) == 4,
+                "stop during review preserves the selection");
+            void Approve()
+            {
+                Click(Toolbar().Start);
+                int wait = (int)Math.Ceiling(io.MouseDoubleClickTime / io.DeltaTime) + 1;
+                for (int i = 0; i < wait; i++) Frame();
+                Click(Toolbar("SellBatch").Start);
+                Check(Get<Line[]?>("review") == null && Get<Line[]>("submitted").Length == 4, "explicit toolbar approval queues four reviewed stacks");
+            }
+            Approve();
+            var pending = Toolbar();
+            Check(pending.Start.Y < Label("Starting").Y, "toolbar precedes submitted status");
+            Click(pending.Stop);
+            Check(Get<Line[]?>("submitted") == null && !batch.Active, "stop a queued submission before the framework runs it");
+            Approve();
+            batch.Start(Get<Line[]>("submitted"), Environment.TickCount64);
+            Set("submitted", null);
+            Frame(); Frame();
+            var active = Toolbar();
+            Check(active.Start.Y < Label("Route").Y, "toolbar precedes active progress");
+            Click(active.Start);
+            Check(batch.Active && Get<Line[]?>("review") == null && Get<Line[]?>("submitted") == null, "start cannot duplicate a running batch");
+            Click(active.Pause);
+            var held = Toolbar("Start", "Resume");
+            Check(batch.Paused && held.Start.Y < Label("Paused").Y, "paused toolbar precedes paused status");
+            Save("ja-paused");
+            Click(held.Pause);
+            Check(batch.Active && !batch.PauseRequested, "resume from the toolbar");
+            Click(Toolbar().Pause); Click(Toolbar("Start", "Resume").Stop);
+            Check(!batch.Active && !batch.PauseRequested && batch.Message == "Stopped" &&
+                  Toolbar().Start.Y < Label("Stopped").Y, "stop while paused and retain controls above results");
             io.DisplaySize=new(700,520);
             foreach(var code in Loc.Codes)
             {
