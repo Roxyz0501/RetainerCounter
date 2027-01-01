@@ -39,6 +39,8 @@ internal sealed class Batch(ISaleHost host)
     public int Confirmed { get; private set; }
     public int Skipped { get; private set; }
     public int Total => lines.Length;
+    public int Remaining => Total - index;
+    public Line? DisplayLine => !Active ? null : Phase == Stage.Closing ? lines[index - 1] : Current;
     public Line? Current => index < Total ? lines[index] : null;
     public Stage Phase { get; private set; }
     public bool Active => Phase != Stage.Idle;

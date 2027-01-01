@@ -1,4 +1,8 @@
-# Retainer Counter 1.0.0.2
+# Retainer Counter 1.0.0.3
+
+The progress display uses the existing plan cursor and cached item names. No roster query or inventory scan is needed to count remaining stacks. The 125 offline checks covered pending receipts, skips, character transitions and zero remaining during final dismissal. The 4,796 headless UI checks included queued and paused counts, seven languages and formatted placeholders. The bridge and game-sheet suites passed 25 and 92 checks respectively. Live sales and character switches remain untested.
+
+## Retainer Counter 1.0.0.2
 
 The headless ImGui suite passed 4,756 checks. It clicked Start, confirmed the sale review, paused, resumed and stopped batches. It also checked the double-click guard and verified that all three controls stay in place while a reduced-height inventory scrolls. The suite covered 85 localized resources in seven languages and 818 characters across four font faces.
 

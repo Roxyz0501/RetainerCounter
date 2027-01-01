@@ -52,8 +52,9 @@ internal static unsafe partial class Program
             foreach (var (key, row) in Loc.Messages)
             {
                 Check(row.Length == 7 && row.All(s => !string.IsNullOrWhiteSpace(s)), key);
-                var tokens = Regex.Matches(row[0], @"\{\d+\}").Select(m=>m.Value).Order().ToArray();
-                foreach (var value in row) Check(Regex.Matches(value, @"\{\d+\}").Select(m=>m.Value).Order().SequenceEqual(tokens), key + " placeholders");
+                const string placeholder = @"\{\d+(?::[^{}]+)?\}";
+                var tokens = Regex.Matches(row[0], placeholder).Select(m=>m.Value).Order().ToArray();
+                foreach (var value in row) Check(Regex.Matches(value, placeholder).Select(m=>m.Value).Order().SequenceEqual(tokens), key + " placeholders");
             }
 
             foreach (var (input, expected) in new (string?,string?)[]
@@ -252,6 +253,8 @@ internal static unsafe partial class Program
             Approve();
             var pending = Toolbar();
             Check(pending.Start.Y < Label("Starting").Y, "toolbar precedes submitted status");
+            var countText = string.Format(Loc.Get("ja", "Remaining"), 4, 4);
+            Check(LabelPoint(countText, "ja").Y > pending.Start.Y, "queued plan shows its own total");
             Click(pending.Stop);
             Check(Get<Line[]?>("submitted") == null && !batch.Active, "stop a queued submission before the framework runs it");
             Approve();
@@ -265,6 +268,8 @@ internal static unsafe partial class Program
             Click(active.Pause);
             var held = Toolbar("Start", "Resume");
             Check(batch.Paused && held.Start.Y < Label("Paused").Y, "paused toolbar precedes paused status");
+            Check(LabelPoint(countText, "ja").Y > held.Start.Y, "pause preserves the remaining count");
+            io.AddMousePosEvent(880,635); Frame(); Frame();
             Save("ja-paused");
             Click(held.Pause);
             Check(batch.Active && !batch.PauseRequested, "resume from the toolbar");

@@ -32,9 +32,13 @@ void RouteChecks()
     }
     Step(); Step(); Step();
     Complete(1, nq);
+    Check(run.Remaining == 2 && run.DisplayLine?.Item == hq, "remaining includes the next stack and other characters");
     Step();
+    Check(run.Remaining == 2, "pending receipt still counts");
     Complete(1, hq);
+    Check(run.Remaining == 1 && run.DisplayLine?.Cid == 1, "closing retains the outgoing character");
     Step(); Step();
+    Check(run.DisplayLine?.Cid == 2 && run.Remaining == 1, "switch shows the destination");
     Check(run.Phase == Stage.Arrival && port.Switches.SequenceEqual([2UL]) && port.Releases == 1, "one switch after first retainer released");
     run.Logout(); port.Cid = 0; Step();
     Check(run.Phase == Stage.Arrival && port.Sales.Count == 2, "logout during requested switch");
@@ -42,6 +46,7 @@ void RouteChecks()
     Check(run.Phase == Stage.Arrival, "stale previous character inventory is not accepted");
     port.SnapshotCid = null; Step(); Step(); Step(); Step();
     Complete(2, nq);
+    Check(run.Remaining == 0 && run.DisplayLine?.Cid == 2, "last close shows zero remaining");
     Step();
     Check(!run.Active && run.Message == "Finished" && run.Confirmed == 3 && run.Skipped == 0 &&
           port.Starts == 2 && port.Releases == 2 && port.Sales.Count == 3, "two characters complete without duplicate sales");
@@ -85,7 +90,7 @@ void ReceiptChecks()
             _ => [nq with { Fingerprint = "protected" }],
         };
         run.Tick(3); run.Tick(4);
-        Check(run.Skipped == 1 && run.Confirmed == 0 && !run.Active && port.Sales.Count == 0 &&
+        Check(run.Skipped == 1 && run.Remaining == 0 && run.Confirmed == 0 && !run.Active && port.Sales.Count == 0 &&
               port.Journal.Count == 0 && port.Releases == 1, "skip changed or excluded stack: " + change);
     }
 

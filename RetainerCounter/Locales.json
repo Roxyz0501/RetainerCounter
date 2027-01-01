@@ -521,6 +521,15 @@
     "移除",
     "移除"
   ],
+  "Remaining": [
+    "全キャラ合計　残り{0:N0}件（全{1:N0}件）",
+    "All characters: {0:N0} of {1:N0} stacks remaining",
+    "Alle Figuren: noch {0:N0} von {1:N0} Stapeln",
+    "Tous personnages confondus : {0:N0} piles restantes sur {1:N0}",
+    "전체 캐릭터 합계　총 {1:N0}건 중 {0:N0}건 남음",
+    "全部角色合计　剩余 {0:N0} 组（共 {1:N0} 组）",
+    "所有角色合計　剩餘 {0:N0} 組（共 {1:N0} 組）"
+  ],
   "Starting": [
     "準備中",
     "Preparing",

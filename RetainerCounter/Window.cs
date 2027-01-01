@@ -49,12 +49,35 @@ public sealed partial class Plugin
     private void DrawInventory()
     {
         DrawPlaybackControls();
+        if (batch.Active || submitted != null) DrawSaleProgress();
         ImGui.Separator();
         var body = review != null ? "###ReviewBody" :
             batch.Active || submitted != null ? "###SaleBody" : "###InventoryBody";
         var visible = ImGui.BeginChild(body, Vector2.Zero);
         try { if (visible) DrawInventoryBody(); }
         finally { ImGui.EndChild(); }
+    }
+
+    private void DrawSaleProgress()
+    {
+        int total = submitted?.Length ?? batch.Total;
+        int remaining = submitted?.Length ?? batch.Remaining;
+        var status = batch.Paused ? "Paused" : batch.PauseRequested ? "Pausing" :
+            batch.Active ? batch.Phase.ToString() : "Starting";
+        ImGui.PushTextWrapPos(0);
+        try
+        {
+            ImGui.TextColored(Accent, $"{T(status)}    {string.Format(T("Remaining"), remaining, total)}");
+            if (batch.DisplayLine is { } line)
+            {
+                var owner = $"{line.Name}@{line.World}";
+                GameText(batch.Phase == Stage.Closing ? owner :
+                    $"{owner}    {reader.Name(line.Item)} {(line.Item.Hq ? "HQ" : "NQ")} ×{line.Item.Quantity:N0}");
+            }
+        }
+        finally { ImGui.PopTextWrapPos(); }
+        int completed = total - remaining;
+        ImGui.ProgressBar((float)completed / Math.Max(1, total), new(-1, 21), $"{completed} / {total}");
     }
 
     private void DrawInventoryBody()
@@ -68,13 +91,8 @@ public sealed partial class Plugin
         else if (host.PendingClose) ImGui.TextWrapped(T("CloseManually"));
         if (batch.Active || submitted != null)
         {
-            var status = batch.Paused ? "Paused" : batch.PauseRequested ? "Pausing" :
-                batch.Active ? batch.Phase.ToString() : "Starting";
-            ImGui.TextColored(Accent, T(status));
-            if (batch.Current is { } line) GameText($"{line.Name}@{line.World}   {reader.Name(line.Item)} ×{line.Item.Quantity:N0}");
-            ImGui.ProgressBar((float)(batch.Confirmed + batch.Skipped) / Math.Max(1, batch.Total), new(-1, 21),
-                $"{batch.Confirmed + batch.Skipped} / {batch.Total}");
             ImGui.TextWrapped(T("CancelHint"));
+            if (progressHint != null) ImGui.TextWrapped(T(progressHint));
             return;
         }
         if (review is { } plan) { DrawReview(plan); return; }

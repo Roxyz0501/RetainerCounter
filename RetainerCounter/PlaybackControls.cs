@@ -7,9 +7,11 @@ public sealed partial class Plugin
 {
     private enum PlaybackIcon { Play, Pause, Stop }
     private double confirmEnabledAt;
+    private string? progressHint;
 
     private void DrawPlaybackControls()
     {
+        progressHint = null;
         bool confirming = review != null;
         bool running = batch.Active || submitted != null;
         bool canPlay = !running && !host.PendingClose && (confirming
@@ -59,6 +61,11 @@ public sealed partial class Plugin
     {
         if (!ImGui.IsItemHovered(ImGuiHoveredFlags.AllowWhenDisabled)
             && !ImGui.IsItemFocused()) return;
+        if (batch.Active || submitted != null)
+        {
+            progressHint = key;
+            return;
+        }
         ImGui.BeginTooltip();
         try
         {
